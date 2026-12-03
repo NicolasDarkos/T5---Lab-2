@@ -1,8 +1,17 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include "arvore.h"
+#include "menu.h"
 
-int main()
+int main(void)
 {
-    int a;
+    Arvore* cursos = arv_cria();
+    if (cursos == NULL) {
+        printf("Erro: memoria insuficiente.\n");
+        return 1;
+    }
+
+    menu_executa(cursos);
+
+    arv_libera(cursos);
+    return 0;
 }
