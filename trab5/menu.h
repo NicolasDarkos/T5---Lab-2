@@ -3,7 +3,16 @@
 
 #include "arvore.h"
 
-/* Exibe o menu e executa as opcoes escolhidas ate o usuario sair */
-void menu_executa(Arvore* arv);
+void exibirMenu(void);
+
+void cadastrarCurso(Arvore *arvore);
+
+void excluirCurso(Arvore *arvore);
+
+void matricularAluno(Arvore *arvore);
+
+void desmatricularAluno(Arvore *arvore);
+
+void imprimirAlunosDoCurso(Arvore *arvore);
 
 #endif

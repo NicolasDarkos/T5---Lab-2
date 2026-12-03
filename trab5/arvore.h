@@ -1,36 +1,38 @@
 #ifndef ARVORE_H
 #define ARVORE_H
 
+#include <stdio.h>
+#include <stdlib.h>
+
 #include "curso.h"
 
-/* Arvore binaria de busca de cursos (chave = codigo do curso) */
-typedef struct arvore Arvore;
+typedef struct no
+{
+    Curso *curso;
+    struct no *esq;
+    struct no *dir;
+    struct no *pai;
+} No;
 
-/* Cria arvore vazia. Retorna NULL se faltar memoria. */
-Arvore* arv_cria(void);
+typedef struct arvore
+{
+    No *raiz;
+} Arvore;
 
-/* Retorna 1 se a arvore esta vazia */
-int arv_vazia(const Arvore* arv);
+Arvore *criarArvore(void);
 
-/* Insere o curso na arvore (a arvore passa a ser dona do ponteiro).
-   Retorna: 1 = inserido, 0 = codigo ja existe, -1 = erro de memoria */
-int arv_insere(Arvore* arv, Curso* curso);
+int arvoreVazia(Arvore *arvore);
 
-/* Busca um curso pelo codigo. Retorna NULL se nao existir. */
-Curso* arv_busca(const Arvore* arv, int codigo);
+int inserirCurso(Arvore *arvore, Curso *curso);
 
-/* Remove (e libera) o curso com o codigo informado, incluindo seus alunos.
-   Trata os casos: sem filhos, um filho, dois filhos e remocao da raiz.
-   Retorna 1 se removeu, 0 se nao encontrou. */
-int arv_remove(Arvore* arv, int codigo);
+Curso *buscarCurso(Arvore *arvore, int codigo);
 
-/* Imprime os cursos ordenados pelo codigo (caminhamento em-ordem) */
-void arv_imprime(const Arvore* arv);
+int removerCurso(Arvore *arvore, int codigo);
 
-/* Imprime os vinculos aluno-curso: matricula, aluno, curso e centro */
-void arv_imprime_vinculos(const Arvore* arv);
+void imprimirCursos(Arvore *arvore);
 
-/* Libera a arvore, todos os cursos e todos os alunos */
-void arv_libera(Arvore* arv);
+void imprimirVinculos(Arvore *arvore);
+
+void liberarArvore(Arvore *arvore);
 
 #endif

@@ -1,119 +1,193 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include "aluno.h"
 
-struct aluno {
-    int matricula;
-    char nome[TAM_NOME_ALUNO];
-    int ano_ingresso;
-    Aluno* prox;
-};
-
-struct lista_alunos {
-    Aluno* primeiro;
-    int qtd;
-};
-
-ListaAlunos* lista_cria(void)
+ListaAlunos *criarListaAlunos(void)
 {
-    ListaAlunos* lista = (ListaAlunos*) malloc(sizeof(ListaAlunos));
+    ListaAlunos *lista = (ListaAlunos *)malloc(sizeof(ListaAlunos));
+
     if (lista == NULL)
+    {
+        printf("[ERRO] Falha na alocacao de memoria para a lista de alunos.\n");
         return NULL;
-    lista->primeiro = NULL;
-    lista->qtd = 0;
+    }
+
+    lista->inicio = NULL;
+    lista->totalAlunos = 0;
+
     return lista;
 }
 
-int lista_insere(ListaAlunos* lista, int matricula, const char* nome, int ano_ingresso)
+int listaAlunosVazia(ListaAlunos *lista)
 {
-    Aluno* ant = NULL;
-    Aluno* atual = lista->primeiro;
-    Aluno* novo;
+    if (lista == NULL || lista->inicio == NULL)
+    {
+        return 1;
+    }
 
-    /* procura a posicao: primeiro nó com matricula >= a nova */
-    while (atual != NULL && atual->matricula < matricula) {
-        ant = atual;
+    return 0;
+}
+
+int inserirAluno(ListaAlunos *lista, int matricula, const char *nome, int anoIngresso)
+{
+    Aluno *novo;
+    Aluno *atual;
+    Aluno *anterior = NULL;
+
+    if (lista == NULL)
+    {
+        return -1;
+    }
+
+    atual = lista->inicio;
+
+    while (atual != NULL && atual->matricula < matricula)
+    {
+        anterior = atual;
         atual = atual->prox;
     }
 
     if (atual != NULL && atual->matricula == matricula)
-        return 0; /* duplicado */
+    {
+        return 0;
+    }
 
-    novo = (Aluno*) malloc(sizeof(Aluno));
+    novo = (Aluno *)malloc(sizeof(Aluno));
+
     if (novo == NULL)
+    {
+        printf("[ERRO] Falha na alocacao de memoria para o aluno.\n");
         return -1;
+    }
 
     novo->matricula = matricula;
     strncpy(novo->nome, nome, TAM_NOME_ALUNO - 1);
     novo->nome[TAM_NOME_ALUNO - 1] = '\0';
-    novo->ano_ingresso = ano_ingresso;
+    novo->anoIngresso = anoIngresso;
     novo->prox = atual;
 
-    if (ant == NULL)
-        lista->primeiro = novo;
+    if (anterior == NULL)
+    {
+        lista->inicio = novo;
+    }
     else
-        ant->prox = novo;
+    {
+        anterior->prox = novo;
+    }
 
-    lista->qtd++;
+    lista->totalAlunos++;
+
     return 1;
 }
 
-int lista_remove(ListaAlunos* lista, int matricula)
+int removerAluno(ListaAlunos *lista, int matricula)
 {
-    Aluno* ant = NULL;
-    Aluno* atual = lista->primeiro;
+    Aluno *atual;
+    Aluno *anterior = NULL;
 
-    while (atual != NULL && atual->matricula < matricula) {
-        ant = atual;
+    if (listaAlunosVazia(lista))
+    {
+        return 0;
+    }
+
+    atual = lista->inicio;
+
+    while (atual != NULL && atual->matricula < matricula)
+    {
+        anterior = atual;
         atual = atual->prox;
     }
 
     if (atual == NULL || atual->matricula != matricula)
+    {
         return 0;
+    }
 
-    if (ant == NULL)
-        lista->primeiro = atual->prox;
+    if (anterior == NULL)
+    {
+        lista->inicio = atual->prox;
+    }
     else
-        ant->prox = atual->prox;
+    {
+        anterior->prox = atual->prox;
+    }
+
+    lista->totalAlunos--;
 
     free(atual);
-    lista->qtd--;
+
     return 1;
 }
 
-int lista_vazia(const ListaAlunos* lista)
+void imprimirAlunos(ListaAlunos *lista, const char *nomeCurso)
 {
-    return lista->primeiro == NULL;
-}
+    Aluno *atual;
 
-void lista_imprime(const ListaAlunos* lista)
-{
-    const Aluno* p;
-    for (p = lista->primeiro; p != NULL; p = p->prox)
-        printf("   Matricula: %d | Nome: %s | Ingresso: %d\n",
-               p->matricula, p->nome, p->ano_ingresso);
-}
+    printf("\n+-------------------------------------------------------+\n");
+    printf("| ALUNOS DO CURSO: %-36.36s |\n", nomeCurso);
 
-void lista_imprime_vinculos(const ListaAlunos* lista, const char* nome_curso, const char* centro)
-{
-    const Aluno* p;
-    for (p = lista->primeiro; p != NULL; p = p->prox)
-        printf("Matricula: %d | Aluno: %s | Curso: %s | Centro: %s\n",
-               p->matricula, p->nome, nome_curso, centro);
-}
-
-void lista_libera(ListaAlunos* lista)
-{
-    Aluno* p;
-    Aluno* prox;
-    if (lista == NULL)
-        return;
-    p = lista->primeiro;
-    while (p != NULL) {
-        prox = p->prox;
-        free(p);
-        p = prox;
+    if (listaAlunosVazia(lista))
+    {
+        printf("+-------------------------------------------------------+\n");
+        printf("| %-53s |\n", "Nenhum aluno matriculado.");
+        printf("+-------------------------------------------------------+\n");
     }
+    else
+    {
+        printf("+-----------+--------------------------------+----------+\n");
+        printf("| MATRICULA | NOME                           | INGRESSO |\n");
+        printf("+-----------+--------------------------------+----------+\n");
+
+        atual = lista->inicio;
+
+        while (atual != NULL)
+        {
+            printf("| %-9d | %-30.30s | %-8d |\n", atual->matricula, atual->nome, atual->anoIngresso);
+            atual = atual->prox;
+        }
+
+        printf("+-----------+--------------------------------+----------+\n");
+    }
+
+    printf("| Total de alunos: %-36d |\n", (lista == NULL) ? 0 : lista->totalAlunos);
+    printf("+-------------------------------------------------------+\n");
+}
+
+void imprimirVinculosAlunos(ListaAlunos *lista, const char *nomeCurso, const char *centro)
+{
+    Aluno *atual;
+
+    if (lista == NULL)
+    {
+        return;
+    }
+
+    atual = lista->inicio;
+
+    while (atual != NULL)
+    {
+        printf("| %-9d | %-24.24s | %-24.24s | %-10.10s |\n",
+               atual->matricula, atual->nome, nomeCurso, centro);
+        atual = atual->prox;
+    }
+}
+
+void liberarListaAlunos(ListaAlunos *lista)
+{
+    Aluno *atual;
+    Aluno *proximo;
+
+    if (lista == NULL)
+    {
+        return;
+    }
+
+    atual = lista->inicio;
+
+    while (atual != NULL)
+    {
+        proximo = atual->prox;
+        free(atual);
+        atual = proximo;
+    }
+
     free(lista);
 }
