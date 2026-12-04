@@ -19,8 +19,8 @@ void exibirMenu(void)
 void cadastrarCurso(Arvore *arvore)
 {
     int codigo, resultado;
-    char nome[100];
-    char centro[60];
+    char nome[TAM_NOME_CURSO];
+    char centro[TAM_CENTRO];
     Curso *curso;
 
     printf("Digite o codigo do curso: ");

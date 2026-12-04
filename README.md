@@ -15,9 +15,10 @@ O QUE FOI FEITO
 1) Inserir curso: o usuario informa codigo, nome e centro. O no e inserido na ABB de acordo
    com o codigo. Nao e permitido codigo repetido. Todo curso nasce com a lista de alunos vazia.
 2) Excluir curso: o usuario informa o codigo. Sao tratados os casos de no sem filhos, com um
-   filho, com dois filhos (o no e substituido pelo sucessor, o menor da subarvore direita) e
-   a remocao da raiz (o ponteiro da raiz e atualizado). Ao excluir um curso, todos os alunos
-   matriculados nele tambem sao liberados da memoria.
+   filho, com dois filhos (o no e substituido pelo predecessor, o maior da subarvore esquerda,
+   ou pelo sucessor quando nao ha subarvore esquerda) e a remocao da raiz (o ponteiro da raiz
+   e atualizado). Ao excluir um curso, todos os alunos matriculados nele tambem sao liberados da
+   memoria.
 3) Imprimir arvore de cursos: caminhamento em-ordem, mostrando codigo, nome e centro dos
    cursos em ordem crescente de codigo.
 4) Inserir aluno em um curso: o usuario informa o codigo do curso, a matricula, o nome e o ano
@@ -37,8 +38,8 @@ DECISOES DE PROJETO
 - O mesmo aluno pode aparecer em cursos diferentes; a matricula so precisa ser unica dentro
   de cada curso.
 - Na remocao de um curso com dois filhos, os ponteiros dos dados (Curso) sao trocados com o
-  sucessor, evitando copiar a lista de alunos.
-- As structs Aluno, Arvore e No ficam definidas apenas nos arquivos .c (tipos opacos), e o
-  resto do programa acessa a arvore e a lista somente por funcoes.
+  substituto, evitando copiar a lista de alunos.
+- As structs Aluno, ListaAlunos, Curso, No e Arvore sao definidas nos arquivos .h, com
+  funcoes especificas para manipulacao e liberacao de memoria em cada modulo.
 - Nao ha validacao da entrada do usuario (o programa assume que os dados sao digitados
   corretamente). Nomes com espacos sao aceitos.

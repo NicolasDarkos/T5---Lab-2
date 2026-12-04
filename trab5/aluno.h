@@ -5,10 +5,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define TAM_NOME_ALUNO 100
+
 typedef struct aluno
 {
     int matricula;
-    char nome[100];
+    char nome[TAM_NOME_ALUNO];
     int anoIngresso;
     struct aluno *prox;
 } Aluno;
